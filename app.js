@@ -30,7 +30,7 @@
   ];
 
   const MONTHS = Array.from({ length: 12 }, (_, i) => `${i + 1}月`);
-  const WISH_COUNT = 27; // 2027年にちなんで27個
+  const WISH_COUNT = 20; // 7分で書ける目安
 
   const STEPS = [
     { key: "intro", label: "はじめに", time: "10分" },
@@ -105,6 +105,9 @@
   }
 
   let state = load();
+  // 以前の27個版で保存した人：書いた分は残し、空の欄だけ20個まで減らす
+  while (state.wishes.length > WISH_COUNT && !String(state.wishes[state.wishes.length - 1] ?? "").trim()) state.wishes.pop();
+  while (state.wishes.length < WISH_COUNT) state.wishes.push("");
 
   // ---------- helpers ----------
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -349,8 +352,8 @@
       </section>
 
       <section class="card">
-        <h3>🌈 2027年にやりたいこと 27 <span class="time-badge">7分</span> <span class="card-badge">🖼 カードに載ります</span></h3>
-        <p class="hint">2027年にちなんで27個。大きなことも小さなことも、思いつくまま書き出してみましょう。「ケーキを1ホール食べる」でも OK。数を出すほど、本音が見えてきます。</p>
+        <h3>🌈 2027年にやりたいこと 20 <span class="time-badge">7分</span> <span class="card-badge">🖼 カードに載ります</span></h3>
+        <p class="hint">20個を目安に、大きなことも小さなことも、思いつくまま書き出してみましょう。「ケーキを1ホール食べる」でも OK。数を出すほど、本音が見えてきます。</p>
         <p class="hint">いま <span class="counter" id="wishCount">${wishCount()}</span> / ${WISH_COUNT} 個</p>
         <ol class="wishes">
           ${state.wishes.map((w, i) => `<li><input type="text" id="f-wish-${i}" data-k="wishes.${i}" value="${esc(w)}" aria-label="やりたいこと ${i + 1}" placeholder="${i === 0 ? "例：ひとり旅に行く" : i === 1 ? "例：朝ヨガを習慣に" : ""}"></li>`).join("")}
