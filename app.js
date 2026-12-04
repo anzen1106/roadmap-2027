@@ -216,7 +216,7 @@
         <div class="hero-inner">
           <div class="sparkles" aria-hidden="true">✨🌱✨</div>
           <div class="hero-eyebrow">ROADMAP WORKSHOP</div>
-          <h1><span class="hero-year">2027<small>年</small></span><span class="hero-sub">自分らしく生きるための</span><span class="hero-title">ロードマップ作成会</span></h1>
+          <h1><span class="hero-year">2027<small>年</small></span><span class="hero-sub">自分らしく生きるための</span><span class="hero-title">ロードマップ</span></h1>
           <div class="hero-rule" aria-hidden="true"><i></i>✦<i></i></div>
         </div>
       </section>
