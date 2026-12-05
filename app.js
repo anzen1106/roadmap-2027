@@ -37,7 +37,7 @@
     { key: "values", label: "② 大切にしたいこと", time: "18分" }, // ワーク12分＋シェア6分
     { key: "future", label: "③ 2027年の私", time: "20分" },       // ワーク14分＋シェア6分
     { key: "action", label: "④ 今できる一歩", time: "12分" },
-    { key: "roadmap", label: "ロードマップ", time: "17分" },
+    { key: "roadmap", label: "ロードマップ", time: "7分" },
   ];
 
   const defaultState = () => ({
