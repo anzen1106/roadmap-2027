@@ -7,7 +7,6 @@
   const STORAGE_KEY = "roadmap2027:v1";
   // 埋め込み（共有リンク）版では印刷・ファイル保存ができないため、該当ボタンを隠す
   const EMBED = !!window.ROADMAP_EMBED;
-  const TOTAL_SECONDS = 90 * 60;
 
   const AREAS = [
     "仕事・活動", "お金", "からだ・健康", "こころ",
@@ -63,7 +62,6 @@
       ifthen: [{ if: "", then: "" }, { if: "", then: "" }],
       declaration: "", checkin: "",
     },
-    timer: { remaining: TOTAL_SECONDS, startedAt: null },
     cardBg: 0,
     cardPhrase: "",       // カードの大きな見出し（Claude が考えたことば、または自分で直したもの）
     phraseIdeas: [],      // 候補 [{phrase, why}]
@@ -1345,7 +1343,7 @@
       case "resetYes":
         state = defaultState();
         try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
-        syncTimer(); render(); toast("リセットしました");
+        render(); toast("リセットしました");
         return;
     }
   });
@@ -1364,7 +1362,7 @@
     reader.onload = () => {
       try {
         state = merge(defaultState(), JSON.parse(reader.result));
-        save(); syncTimer(); render(); toast("読み込みました");
+        save(); render(); toast("読み込みました");
       } catch (_) { toast("ファイルを読み込めませんでした"); }
     };
     reader.readAsText(e.target.files[0]);
@@ -1381,38 +1379,6 @@
     $("#newValue")?.focus();
   }
 
-  // ---------- timer ----------
-  const timerEl = $("#timer"), timerText = $("#timerText"), timerToggle = $("#timerToggle");
-  let tick = null;
-  const remaining = () => {
-    const t = state.timer;
-    return t.startedAt ? t.remaining - Math.floor((Date.now() - t.startedAt) / 1000) : t.remaining;
-  };
-  function paintTimer() {
-    const r = remaining();
-    const abs = Math.abs(r);
-    timerText.textContent = `${r < 0 ? "+" : ""}${String(Math.floor(abs / 60)).padStart(2, "0")}:${String(abs % 60).padStart(2, "0")}`;
-    timerEl.classList.toggle("running", !!state.timer.startedAt);
-    timerEl.classList.toggle("over", r < 0);
-    timerToggle.textContent = state.timer.startedAt ? "❚❚" : "▶";
-    timerToggle.setAttribute("aria-label", state.timer.startedAt ? "タイマー一時停止" : "タイマー開始");
-  }
-  function syncTimer() {
-    clearInterval(tick);
-    if (state.timer.startedAt) tick = setInterval(paintTimer, 1000);
-    paintTimer();
-  }
-  timerToggle.addEventListener("click", () => {
-    if (state.timer.startedAt) { state.timer.remaining = remaining(); state.timer.startedAt = null; }
-    else state.timer.startedAt = Date.now();
-    save(); syncTimer();
-  });
-  $("#timerReset").addEventListener("click", () => {
-    state.timer = { remaining: TOTAL_SECONDS, startedAt: null };
-    save(); syncTimer();
-  });
-
   // ---------- boot ----------
-  syncTimer();
   render({ scroll: false });
 })();

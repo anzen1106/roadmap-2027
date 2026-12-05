@@ -55,20 +55,6 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   border-bottom: 1px solid var(--line);
 }
 .brand { font-weight: 700; cursor: pointer; white-space: nowrap; }
-.timer {
-  display: flex; align-items: center; gap: 6px;
-  background: var(--surface); border: 1px solid var(--line);
-  border-radius: 999px; padding: 2px 6px 2px 4px;
-  font-variant-numeric: tabular-nums; font-weight: 700;
-}
-.timer.running #timerText { color: var(--accent); }
-.timer.over #timerText { color: #c0563f; }
-.timer-btn {
-  border: none; background: var(--accent-soft); color: var(--accent);
-  width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 13px;
-}
-.timer-btn.small { background: transparent; color: var(--muted); }
-
 /* ---------- stepper ---------- */
 .stepper {
   display: flex; gap: 6px; overflow-x: auto;
