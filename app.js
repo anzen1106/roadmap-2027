@@ -34,10 +34,10 @@
   const STEPS = [
     { key: "intro", label: "はじめに", time: "8分" },
     { key: "reflect", label: "① ふりかえる", time: "15分" },      // ワーク10分＋シェア5分
-    { key: "values", label: "② 大切にしたいこと", time: "20分" }, // ワーク14分＋シェア6分
+    { key: "values", label: "② 大切にしたいこと", time: "18分" }, // ワーク12分＋シェア6分
     { key: "future", label: "③ 2027年の私", time: "20分" },       // ワーク14分＋シェア6分
     { key: "action", label: "④ 今できる一歩", time: "12分" },
-    { key: "roadmap", label: "ロードマップ", time: "15分" },
+    { key: "roadmap", label: "ロードマップ", time: "17分" },
   ];
 
   const defaultState = () => ({
@@ -299,12 +299,12 @@
 
       return `
       <section class="card">
-        <div class="eyebrow">STEP 2 <span class="time-badge">ワーク 14分</span> <span class="time-badge share-badge">💬 シェア 6分</span></div>
+        <div class="eyebrow">STEP 2 <span class="time-badge">ワーク 12分</span> <span class="time-badge share-badge">💬 シェア 6分</span></div>
         <h2>本当に大切にしたいことを見つめる</h2>
       </section>
 
       <section class="card">
-        <h3>💎 心が反応する言葉を選ぶ <span class="time-badge">4分</span> <span class="card-badge">🖼 カードに載ります</span></h3>
+        <h3>💎 心が反応する言葉を選ぶ <span class="time-badge">3分</span> <span class="card-badge">🖼 カードに載ります</span></h3>
         <p class="lead">心が「これだ」と反応する言葉を、直感で <b>${MAX_VALUES}つ</b> まで選んでください。</p>
         <div class="value-head">
           <p class="hint">選んだ数：<span class="counter">${chosen.length}</span> / ${MAX_VALUES}<br>選んだ言葉をもう一度タップすると外せます。</p>
@@ -325,7 +325,7 @@
       </section>
 
       <section class="card">
-        <h3>🪜 大切な順に並べて、理由と「いまの自分」を見る <span class="time-badge">6分</span></h3>
+        <h3>🪜 大切な順に並べて、理由と「いまの自分」を見る <span class="time-badge">5分</span></h3>
         <p class="hint">▲▼ で順番を入れ替えられます。それぞれ「いまの暮らしで、どのくらい大切にできているか」も 0〜10 でつけてみましょう。</p>
         <div id="rankBox">${ranked}</div>
         ${chosen.length ? field("valueGap", { label: "🔍 点数が低かった価値観を、もう少し大切にするには？", hint: "大切なのに満たせていない価値観に、2027年のヒントがかくれています。", rows: 2, placeholder: "例：「余白」が3点。予定を詰めこまない日を月に2日つくりたい" }) : ""}
