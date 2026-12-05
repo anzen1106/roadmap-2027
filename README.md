@@ -45,3 +45,10 @@ python3 build_artifact.py . roadmap-2027.html
 ```
 
 `index.html`・`style.css`・`app.js` と `images/` の画像を、1つの HTML（`roadmap-2027.html`）にまとめます。画像はページの中に直接入れるので、通信が不安定でもカードの背景が抜けません。できた HTML を、いま公開しているアーティファクトに上書きで公開すれば、参加者に渡したリンクはそのまま使えます。
+
+## 予備のリンク（GitHub Pages）
+
+claude.ai が使えないときのために、このリポジトリを GitHub Pages でも公開します（https://anzen1106.github.io/roadmap-2027/）。
+`index.html` をそのまま公開するので、ビルドは不要です。`main` に push すると、数分で予備のリンクにも反映されます。
+書いた内容はブラウザごと・リンクごとに保存されるので、claude.ai 版と予備のリンクの間では引き継がれません。
+
