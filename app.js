@@ -68,6 +68,7 @@
     phraseKey: "",        // 候補をつくったときの入力内容（変わったら作り直す）
     phraseOffset: 0,      // 「別の案」で何番目の候補まで進んだか
     sharePassed: [],      // シェアタイムを終えて先へ進んだステップ
+    cardKind: 0,          // 0：ロードマップカード、1：ふりかえりと未来からの手紙
   });
 
   // ---------- storage ----------
@@ -237,7 +238,7 @@
       </section>
 
       <section class="card">
-        <h3>📈 2026年の気分グラフ <span class="time-badge">5分</span></h3>
+        <h3>📈 2026年の気分グラフ <span class="time-badge">5分</span> <span class="card-badge">🖼 カードに載ります</span></h3>
         <p class="hint">1月から12月まで、そのころの気分を −5〜+5 でつけてみましょう。手帳やスマホの写真を見返すと思い出しやすいです。</p>
         <div id="moodBox">${moodSVG()}</div>
         ${moodSliders()}
@@ -248,7 +249,7 @@
       </section>
 
       <section class="card">
-        <h3>📝 2026年をことばにする <span class="time-badge">5分</span></h3>
+        <h3>📝 2026年をことばにする <span class="time-badge">5分</span> <span class="card-badge">🖼 カードに載ります</span></h3>
         <p class="hint">🍀 全部うめなくて大丈夫。特に気になるものだけで OK です。書いているうちに思いが広がってきたら、ほかの質問にもどうぞ。</p>
         <div class="grid-2">
           <div>${field("reflect.joy", { label: "😊 うれしかったこと・楽しかったこと", placeholder: "例：久しぶりに友だちと旅行できた" })}</div>
@@ -384,7 +385,7 @@
       </section>
 
       <section class="card">
-        <h3>☀️ 未来の私になりきる <span class="time-badge">3分</span></h3>
+        <h3>☀️ 未来の私になりきる <span class="time-badge">3分</span> <span class="card-badge">🖼 カードに載ります</span></h3>
         ${field("future.day", { label: "☀️ 2027年の「ある理想の1日」", hint: "朝起きてから眠るまで、誰と、どこで、何をしていますか？", rows: 4, placeholder: "例：朝はベランダで植物に水をあげて…" })}
         <label class="q" for="f-future-letter">💌 2027年の私から、いまの私への手紙<small>「〜だったね」「大丈夫だよ」と、未来の自分になりきって書いてみましょう。</small></label>
         <textarea id="f-future-letter" class="letter" data-k="future.letter" rows="6" placeholder="${esc((state.name || "わたし") + "へ")}">${esc(state.future.letter)}</textarea>
@@ -447,7 +448,7 @@
       const vals = state.values;
       return `
       <div class="save-callout no-print">
-        <p>📸 <b>さいごに、カードを保存しましょう。</b><br>スマホの写真に入れておくと、いつでも見返せます。</p>
+        <p>📸 <b>さいごに、2枚のカードを保存しましょう。</b><br>「2027年のロードマップ」と「ふりかえりと未来からの手紙」。保存しておくと、いつでも見返せます。</p>
         <button type="button" class="btn primary" id="toCardBtn">カードをつくる ↓</button>
       </div>
 
@@ -517,12 +518,16 @@
       </section>
 
       <section class="card no-print" id="cardMaker">
-        <h3>🖼 ロードマップカードをつくる</h3>
-        <p class="hint">8つの背景から好きなものを選ぶと、あなたのロードマップがA4サイズの画像になります。</p>
+        <h3>🖼 カードをつくる</h3>
+        <p class="hint">カードは2枚あります。好きな背景を選んで、<b>2枚ともそれぞれ保存</b>してくださいね（A4サイズの画像になります）。</p>
+        <div class="card-kinds" role="tablist" aria-label="カードを選ぶ">
+          <button type="button" class="card-kind${state.cardKind === 0 ? " on" : ""}" data-kind="0" role="tab" aria-selected="${state.cardKind === 0}"><b>1枚目</b>2027年のロードマップ</button>
+          <button type="button" class="card-kind${state.cardKind === 1 ? " on" : ""}" data-kind="1" role="tab" aria-selected="${state.cardKind === 1}"><b>2枚目</b>ふりかえりと未来からの手紙</button>
+        </div>
         <div class="bg-picker" role="radiogroup" aria-label="背景を選ぶ">
           ${CARD_BGS.map((b, i) => `<button type="button" class="bg-opt${state.cardBg === i ? " on" : ""}" data-bg="${i}" role="radio" aria-checked="${state.cardBg === i}"><img alt="" data-thumb="${i}"><span>${esc(b.name)}</span></button>`).join("")}
         </div>
-        <div class="phrase-maker">
+        <div class="phrase-maker"${state.cardKind === 1 ? " hidden" : ""}>
           <h3>✨ あなたへ贈る 2027年のことば</h3>
           <p class="hint">あなたが選んだ「大切にしたいこと」やテーマ、満足度をもとに、カードのいちばん上に載せることばを選びました。好きな案を選んだり、自分で書き直したりできます。</p>
           <div id="phraseBox"></div>
@@ -531,9 +536,9 @@
             <button type="button" class="btn soft" id="phraseAgainBtn">🔄 別の案</button>
           </div>
         </div>
-        <div class="card-preview"><img id="cardImg" alt="ロードマップカードのプレビュー"></div>
+        <div class="card-preview"><img id="cardImg" alt="カードのプレビュー"></div>
         <div class="btn-row">
-          <button type="button" class="btn primary" id="saveCardBtn">⬇ カード画像を保存</button>
+          <button type="button" class="btn primary" id="saveCardBtn">⬇ ${state.cardKind === 1 ? "2枚目" : "1枚目"}のカード画像を保存</button>
         </div>
         <p class="hint" style="text-align:center">スマホは上の画像を長押し、パソコンは右クリックでも保存できます。</p>
       </section>
@@ -713,7 +718,7 @@
   }
 
   const FONT = '"Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", sans-serif';
-  async function renderCard() {
+  async function renderCard(kind = state.cardKind) {
     try { await Promise.all([document.fonts.load(`700 40px "Zen Maru Gothic"`), document.fonts.load(`400 40px "Zen Maru Gothic"`)]); } catch (_) {}
     const W = CARD_W, H = CARD_H, b = CARD_BGS[state.cardBg] || CARD_BGS[0];
     const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
@@ -755,6 +760,123 @@
     };
     const room = (need) => y + need < footerTop;
     const rule = (x1, x2, yy) => { ctx.strokeStyle = A; tint(0.5); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x1, yy); ctx.lineTo(x2, yy); ctx.stroke(); tint(1); };
+    const heading = (label) => {
+      font(700, 32); ctx.fillStyle = A; ctx.textAlign = "left";
+      sparkle(ctx, left + 12, y - 11, 13);
+      ctx.fillText(label, left + 36, y);
+      const w = ctx.measureText(label).width;
+      ctx.setLineDash([3, 9]); rule(left + 56 + w, left + inner, y - 10); ctx.setLineDash([]);
+      y += 62;
+    };
+    const who = state.name.trim() ? state.name.trim() + " さん" : "";
+
+    // ---------- 2枚目：ふりかえりと未来からの手紙 ----------
+    if (kind === 1) {
+      const R = state.reflect, LH = 46;
+      font(700, 30); ctx.fillStyle = A; ctx.textAlign = "center";
+      ctx.letterSpacing = "8px"; ctx.fillText("MY STORY 2026 → 2027", cx + 4, y); ctx.letterSpacing = "0px";
+      rule(cx - 400, cx - 280, y - 10); rule(cx + 280, cx + 400, y - 10);
+      y += 64;
+      center([`${who || "わたし"}の ふりかえりと、未来からの手紙`], 32, 50, MUTED);
+      y += 24;
+
+      const items = [["うれしかったこと", R.joy], ["がんばったこと", R.effort], ["気づいたこと", R.learned]].filter(([, t]) => t.trim());
+      const day = state.future.day.trim(), letter = state.future.letter.trim(), thanks = R.thanks.trim();
+      const hasMood = state.mood.some((v) => v !== 0);
+      // 後ろの項目（とくに手紙）が押し出されないよう、場所を先に取っておく
+      const reserve = (letter ? 62 + LH * 3 : 0) + (day ? 62 + LH * 2 + 10 : 0);
+      const linesUntil = (limit, lh, most) => Math.max(0, Math.min(most, Math.floor((limit - y + lh * 0.3) / lh)));
+      const pillText = (label, text, limit, most) => {
+        font(700, 26); const lw = ctx.measureText(label).width + 36;
+        roundRect(ctx, left, y - 36, lw, 48, 24); ctx.fillStyle = A; ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.fillText(label, left + 18, y - 2);
+        font(400, 29); ctx.fillStyle = TEXT;
+        const n = Math.max(1, linesUntil(limit, LH, most));
+        for (const l of wrapText(ctx, text.replace(/\n/g, " ／ "), inner - lw - 24, n)) { ctx.fillText(l, left + lw + 22, y); y += LH; }
+        y += 14;
+      };
+
+      if (!(items.length || day || letter || thanks || hasMood)) {
+        y = PY + PH / 2 - 40;
+        center(["① ふりかえる と ③ 2027年の私 で書いたことが、", "このカードに載ります"], 32, 56, MUTED);
+      }
+
+      // 2026年の私へ ありがとう（いちばん大きく）
+      if (thanks) {
+        center(["2026年の私へ"], 30, 50, MUTED, 500);
+        font(700, 40);
+        const tl = wrapText(ctx, `「${thanks}」`, inner, 2);
+        y += 8; ctx.save(); ctx.shadowBlur = 22; center(tl, 40, 58, A, 700); ctx.restore();
+        y += 4;
+      }
+      if (thanks || hasMood || items.length) {
+        y += 6; ctx.fillStyle = A; sparkle(ctx, cx, y, 14); sparkle(ctx, cx - 50, y, 7); sparkle(ctx, cx + 50, y, 7);
+        rule(cx - 280, cx - 76, y); rule(cx + 76, cx + 280, y); y += 60;
+      }
+
+      // 2026年の気分グラフ
+      if (hasMood && y + 250 < footerTop - reserve) {
+        heading("2026年の気分グラフ");
+        const gx = left + 56, gw = inner - 72, gh = 100, gy = y - 22;
+        const X = (i) => gx + (i * gw) / 11, Y = (v) => gy + ((5 - v) * gh) / 10;
+        ctx.save(); ctx.shadowBlur = 0;
+        ctx.setLineDash([6, 8]); rule(gx, gx + gw, Y(0)); ctx.setLineDash([]);
+        ctx.beginPath(); ctx.moveTo(X(0), Y(0)); state.mood.forEach((v, i) => ctx.lineTo(X(i), Y(v))); ctx.lineTo(X(11), Y(0)); ctx.closePath();
+        tint(0.16); ctx.fillStyle = A; ctx.fill(); tint(1);
+        ctx.beginPath(); state.mood.forEach((v, i) => (i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v))));
+        ctx.strokeStyle = A; ctx.lineWidth = 5; ctx.lineJoin = "round"; ctx.stroke();
+        state.mood.forEach((v, i) => { ctx.beginPath(); ctx.arc(X(i), Y(v), 8, 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = A; ctx.stroke(); });
+        ctx.restore();
+        font(400, 22); ctx.fillStyle = MUTED; ctx.textAlign = "center";
+        for (let i = 0; i < 12; i++) ctx.fillText(`${i + 1}月`, X(i), gy + gh + 38);
+        ctx.textAlign = "right";
+        for (const v of [5, 0, -5]) ctx.fillText(v > 0 ? "+" + v : String(v), gx - 16, Y(v) + 8);
+        y = gy + gh + 38 + 58;
+      }
+
+      // 2026年のわたし
+      if (items.length && y + 130 < footerTop - reserve) {
+        heading("2026年のわたし");
+        items.forEach(([label, t], k) => {
+          const limit = footerTop - reserve;
+          if (y + 40 > limit) return;
+          // 残りの場所を、まだ載せていない項目で分け合う（1項目あたり1〜2行）
+          const share = (limit - y) / (items.length - k);
+          pillText(label, t.trim(), y + share - 14, 2);
+        });
+        y += 8;
+      }
+
+      // 2027年の理想の1日
+      const letterRoom = letter ? 62 + LH * 3 : 0;
+      if (day && y + 62 + LH < footerTop - letterRoom) {
+        heading("2027年の理想の1日");
+        font(400, 29); ctx.fillStyle = TEXT; ctx.textAlign = "left";
+        const n = Math.max(1, linesUntil(footerTop - letterRoom, LH, 3));
+        for (const l of wrapText(ctx, day.replace(/\n/g, " "), inner, n)) { ctx.fillText(l, left, y); y += LH; }
+        y += 18;
+      }
+
+      // 2027年の私からの手紙（残りの場所をすべて使う）
+      if (letter && y + 62 + LH < footerTop) {
+        heading("2027年の私からの手紙");
+        font(400, 29); ctx.fillStyle = TEXT; ctx.textAlign = "left";
+        const n = Math.max(1, linesUntil(footerTop - 6, LH, 12));
+        const lines = wrapText(ctx, letter, inner - 34, n);
+        ctx.save(); ctx.shadowBlur = 0; tint(0.45); ctx.fillStyle = A; roundRect(ctx, left, y - 36, 6, lines.length * LH, 3); ctx.fill(); tint(1); ctx.restore();
+        for (const l of lines) { ctx.fillText(l, left + 30, y); y += LH; }
+      }
+
+      // フッター
+      y = footerTop + 98;
+      font(700, 38); ctx.fillStyle = A; ctx.textAlign = "center";
+      const closing2 = "ここまでの私に、ありがとう";
+      ctx.fillText(closing2, cx, y);
+      const cw2 = ctx.measureText(closing2).width / 2;
+      sparkle(ctx, cx - cw2 - 34, y - 13, 12); sparkle(ctx, cx + cw2 + 34, y - 13, 12);
+      return cv;
+    }
+
 
     // 見出し：MY ROADMAP 2027 ― 両側に細いライン
     font(700, 30); ctx.fillStyle = A; ctx.textAlign = "center";
@@ -762,7 +884,7 @@
     const hw = 210;
     rule(cx - hw - 150, cx - hw - 10, y - 10); rule(cx + hw + 10, cx + hw + 150, y - 10);
     y += 64;
-    center([`${state.name.trim() ? state.name.trim() + " さん" : "あなた"}へ贈る 2027年のことば`], 32, 50, MUTED);
+    center([`${who || "あなた"}へ贈る 2027年のことば`], 32, 50, MUTED);
     // 見出しのことば：1行に収まるまで文字を小さくし、それでも長ければ2行に
     const headline = currentPhrase();
     // 1行で収まればそのまま。収まらなければ読点（、）や空白のところで2行に分ける
@@ -790,15 +912,6 @@
     // 区切りのきらめき
     y += 14; ctx.fillStyle = A; sparkle(ctx, cx, y, 16); sparkle(ctx, cx - 56, y, 8); sparkle(ctx, cx + 56, y, 8);
     rule(cx - 300, cx - 84, y); rule(cx + 84, cx + 300, y); y += 76;
-
-    const heading = (label) => {
-      font(700, 32); ctx.fillStyle = A; ctx.textAlign = "left";
-      sparkle(ctx, left + 12, y - 11, 13);
-      ctx.fillText(label, left + 36, y);
-      const w = ctx.measureText(label).width;
-      ctx.setLineDash([3, 9]); rule(left + 56 + w, left + inner, y - 10); ctx.setLineDash([]);
-      y += 62;
-    };
 
     // 大切にしたいこと（白地＋色の縁どりのチップ）
     if (state.values.length && room(140)) {
@@ -1028,7 +1141,7 @@
   async function saveCard() {
     if (!cardBlob) await refreshCard();
     if (!cardBlob) return toast("画像をつくれませんでした");
-    const filename = `roadmap2027${state.name.trim() ? "_" + state.name.trim() : ""}.jpg`;
+    const filename = `roadmap2027${state.cardKind === 1 ? "_furikaeri" : ""}${state.name.trim() ? "_" + state.name.trim() : ""}.jpg`;
     if (!EMBED) { download(filename, cardBlob, "image/jpeg"); return; }
     // ダウンロードできる人にはそのまま保存。一般公開のリンクなどでできないときは、保存用の大きな画像を出す
     const dl = await Promise.race([downloadsReady, new Promise((r) => setTimeout(() => r(null), 1500))]);
@@ -1276,6 +1389,14 @@
     if (t.dataset.phrase !== undefined) {
       const o = state.phraseIdeas[Number(t.dataset.phrase)];
       if (o) { state.cardPhrase = o.phrase; save(); paintPhrases(); refreshCard(); }
+      return;
+    }
+    if (t.dataset.kind !== undefined) {
+      state.cardKind = Number(t.dataset.kind);
+      $$(".card-kind").forEach((el, i) => { el.classList.toggle("on", i === state.cardKind); el.setAttribute("aria-selected", i === state.cardKind); });
+      const pm = $(".phrase-maker"); if (pm) pm.hidden = state.cardKind === 1;
+      const sb = $("#saveCardBtn"); if (sb) sb.textContent = `⬇ ${state.cardKind === 1 ? "2枚目" : "1枚目"}のカード画像を保存`;
+      save(); refreshCard();
       return;
     }
     if (t.dataset.bg !== undefined) {
