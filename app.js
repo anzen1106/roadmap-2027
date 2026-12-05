@@ -637,7 +637,7 @@
   }
 
   // ---------- roadmap card (A4 image) ----------
-  // 背景は ChatGPT で作った8枚（images/bg1.webp 〜 bg8.webp）。読み込めないときはやさしいグラデーションで代用。
+  // 背景は ChatGPT で作った8枚（images フォルダの bg1〜bg8）。読み込めないときはやさしいグラデーションで代用。
   const CARD_W = 1240, CARD_H = 1754; // A4 @150dpi
   const CARD_BGS = [
     { name: "ローズの朝焼け", src: "images/bg1.webp", grad: ["#fbe3ea", "#f8d9c8"], accent: "#c2557a", panel: 0.5 },
@@ -649,12 +649,24 @@
     { name: "青空と白い鳩", src: "images/bg7.webp", grad: ["#cfe4f8", "#fdeccf"], accent: "#3f78b0", panel: 0.42 },
     { name: "ひかりの扉", src: "images/bg8.webp", grad: ["#fbefe6", "#f7e6d0"], accent: "#b0802e", panel: 0.4 },
   ];
-  const bgImages = CARD_BGS.map((b) => new Promise((res) => {
-    const img = new Image();
-    img.onload = () => res(img);
-    img.onerror = () => res(null);
-    img.src = b.src;
-  }));
+  // 背景画像は使うときに読み込む（全部を最初に読み込むとスマホが重くなるため）。失敗したら次のときにもう一度試す
+  const bgCache = [];
+  function loadBgOnce(src) {
+    return new Promise((res) => {
+      const img = new Image();
+      const t = setTimeout(() => res(null), 15000);
+      img.onload = () => { clearTimeout(t); (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(() => res(img)); };
+      img.onerror = () => { clearTimeout(t); res(null); };
+      img.src = src;
+    });
+  }
+  function bgImage(i) {
+    if (!bgCache[i]) {
+      bgCache[i] = (async () => (await loadBgOnce(CARD_BGS[i].src)) || (await loadBgOnce(CARD_BGS[i].src)))();
+      bgCache[i].then((img) => { if (!img) bgCache[i] = null; });
+    }
+    return bgCache[i];
+  }
 
   function drawFallbackBg(ctx, b, W, H) {
     const g = ctx.createLinearGradient(0, 0, W * 0.3, H);
@@ -672,7 +684,7 @@
     ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
   }
   async function drawBg(ctx, i, W, H) {
-    const img = await bgImages[i];
+    const img = await bgImage(i);
     if (img) drawCover(ctx, img, W, H); else drawFallbackBg(ctx, CARD_BGS[i], W, H);
   }
 
@@ -858,10 +870,15 @@
   async function paintThumbs() {
     for (const el of $$("[data-thumb]")) {
       const i = Number(el.dataset.thumb);
-      if (await bgImages[i]) { el.src = CARD_BGS[i].src; continue; }
-      const cv = document.createElement("canvas"); cv.width = 124; cv.height = 175;
-      drawFallbackBg(cv.getContext("2d"), CARD_BGS[i], cv.width, cv.height);
-      el.src = cv.toDataURL("image/jpeg", 0.85);
+      // サムネイルはブラウザにそのまま任せる（読み込めなかったときだけ、やさしい色で代用）
+      el.onerror = () => {
+        el.onerror = null;
+        const cv = document.createElement("canvas"); cv.width = 124; cv.height = 175;
+        drawFallbackBg(cv.getContext("2d"), CARD_BGS[i], cv.width, cv.height);
+        el.src = cv.toDataURL("image/jpeg", 0.85);
+      };
+      el.decoding = "async";
+      el.src = CARD_BGS[i].src;
     }
   }
   // ---------- 2027年のことば（カードの見出し） ----------
