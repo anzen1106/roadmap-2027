@@ -33,11 +33,11 @@
 
   const STEPS = [
     { key: "intro", label: "はじめに", time: "8分" },
-    { key: "reflect", label: "① ふりかえる", time: "20分" },      // ワーク14分＋シェア6分
+    { key: "reflect", label: "① ふりかえる", time: "15分" },      // ワーク10分＋シェア5分
     { key: "values", label: "② 大切にしたいこと", time: "20分" }, // ワーク14分＋シェア6分
     { key: "future", label: "③ 2027年の私", time: "20分" },       // ワーク14分＋シェア6分
     { key: "action", label: "④ 今できる一歩", time: "12分" },
-    { key: "roadmap", label: "ロードマップ", time: "10分" },
+    { key: "roadmap", label: "ロードマップ", time: "15分" },
   ];
 
   const defaultState = () => ({
@@ -232,13 +232,13 @@
     reflect() {
       return `
       <section class="card">
-        <div class="eyebrow">STEP 1 <span class="time-badge">ワーク 14分</span> <span class="time-badge share-badge">💬 シェア 6分</span></div>
+        <div class="eyebrow">STEP 1 <span class="time-badge">ワーク 10分</span> <span class="time-badge share-badge">💬 シェア 5分</span></div>
         <h2>これまでの自分を振り返る</h2>
         <p class="lead">2026年をゆっくり思い出してみましょう。小さなことでも、ぜんぶ大切な一年の一部です。</p>
       </section>
 
       <section class="card">
-        <h3>📈 2026年の気分グラフ <span class="time-badge">5分</span> <span class="card-badge">🖼 カードに載ります</span></h3>
+        <h3>📈 2026年の気分グラフ <span class="time-badge">3分</span> <span class="card-badge">🖼 カードに載ります</span></h3>
         <p class="hint">1月から12月まで、そのころの気分を −5〜+5 でつけてみましょう。手帳やスマホの写真を見返すと思い出しやすいです。</p>
         <div id="moodBox">${moodSVG()}</div>
         ${moodSliders()}
@@ -261,7 +261,7 @@
       </section>
 
       <section class="card">
-        <h3>🎯 いまの私の「満足度」チェック <span class="time-badge">4分</span></h3>
+        <h3>🎯 いまの私の「満足度」チェック <span class="time-badge">2分</span></h3>
         <p class="hint">それぞれの分野について、いまの満足度を 0〜10 でつけてみましょう。正解はありません。</p>
         <div class="wheel-wrap">
           <div id="radarBox">${radarSVG({ showFuture: false })}</div>
@@ -1256,12 +1256,13 @@
     values: ["選んだ言葉と、それを選んだ理由", "「〜しなきゃ」を「〜したい」に書き換えてみて、感じたこと"],
     future: ["やりたいことの中で、いちばんワクワクするもの", "あなたの2027年のテーマ"],
   };
+  const SHARE_MIN = { reflect: 5, values: 6, future: 6 };
   function shareCard(key) {
     return `
       <section class="card share-stop" aria-labelledby="shareStopTitle">
         <div class="share-stop-sign" aria-hidden="true">✋</div>
         <h3 id="shareStopTitle">ここでいったんストップ！</h3>
-        <p class="share-stop-lead">書けたら、<b>次のワークには進まずに</b>お待ちください。<br>このあと、みんなで <b>気づきをシェア</b> する時間です（6分）。</p>
+        <p class="share-stop-lead">書けたら、<b>次のワークには進まずに</b>お待ちください。<br>このあと、みんなで <b>気づきをシェア</b> する時間です（${SHARE_MIN[key]}分）。</p>
         <div class="share-topics">
           <p class="share-topics-title">💬 シェアのテーマ（どれか1つでOK）</p>
           <ul>${SHARE[key].map((q) => `<li>${esc(q)}</li>`).join("")}</ul>
