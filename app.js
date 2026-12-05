@@ -33,12 +33,12 @@
   const WISH_COUNT = 20; // 7分で書ける目安
 
   const STEPS = [
-    { key: "intro", label: "はじめに", time: "10分" },
-    { key: "reflect", label: "① ふりかえる", time: "20分" },
-    { key: "values", label: "② 大切にしたいこと", time: "20分" },
-    { key: "future", label: "③ 2027年の私", time: "20分" },
-    { key: "action", label: "④ 今できる一歩", time: "15分" },
-    { key: "roadmap", label: "ロードマップ", time: "5分" },
+    { key: "intro", label: "はじめに", time: "8分" },
+    { key: "reflect", label: "① ふりかえる", time: "20分" },      // ワーク14分＋シェア6分
+    { key: "values", label: "② 大切にしたいこと", time: "20分" }, // ワーク14分＋シェア6分
+    { key: "future", label: "③ 2027年の私", time: "20分" },       // ワーク14分＋シェア6分
+    { key: "action", label: "④ 今できる一歩", time: "12分" },
+    { key: "roadmap", label: "ロードマップ", time: "10分" },
   ];
 
   const defaultState = () => ({
@@ -69,6 +69,7 @@
     phraseIdeas: [],      // 候補 [{phrase, why}]
     phraseKey: "",        // 候補をつくったときの入力内容（変わったら作り直す）
     phraseOffset: 0,      // 「別の案」で何番目の候補まで進んだか
+    sharePassed: [],      // シェアタイムを終えて先へ進んだステップ
   });
 
   // ---------- storage ----------
@@ -232,13 +233,13 @@
     reflect() {
       return `
       <section class="card">
-        <div class="eyebrow">STEP 1 <span class="time-badge">目安 20分</span></div>
+        <div class="eyebrow">STEP 1 <span class="time-badge">ワーク 14分</span> <span class="time-badge share-badge">💬 シェア 6分</span></div>
         <h2>これまでの自分を振り返る</h2>
         <p class="lead">2026年をゆっくり思い出してみましょう。小さなことでも、ぜんぶ大切な一年の一部です。</p>
       </section>
 
       <section class="card">
-        <h3>📈 2026年の気分グラフ <span class="time-badge">6分</span></h3>
+        <h3>📈 2026年の気分グラフ <span class="time-badge">5分</span></h3>
         <p class="hint">1月から12月まで、そのころの気分を −5〜+5 でつけてみましょう。手帳やスマホの写真を見返すと思い出しやすいです。</p>
         <div id="moodBox">${moodSVG()}</div>
         ${moodSliders()}
@@ -249,7 +250,7 @@
       </section>
 
       <section class="card">
-        <h3>📝 2026年をことばにする <span class="time-badge">8分</span></h3>
+        <h3>📝 2026年をことばにする <span class="time-badge">5分</span></h3>
         <div class="grid-2">
           <div>${field("reflect.joy", { label: "😊 うれしかったこと・楽しかったこと", placeholder: "例：久しぶりに友だちと旅行できた" })}</div>
           <div>${field("reflect.effort", { label: "💪 がんばったこと・続けられたこと", placeholder: "例：毎朝のお弁当づくり" })}</div>
@@ -260,7 +261,7 @@
       </section>
 
       <section class="card">
-        <h3>🎯 いまの私の「満足度」チェック <span class="time-badge">6分</span></h3>
+        <h3>🎯 いまの私の「満足度」チェック <span class="time-badge">4分</span></h3>
         <p class="hint">それぞれの分野について、いまの満足度を 0〜10 でつけてみましょう。正解はありません。</p>
         <div class="wheel-wrap">
           <div id="radarBox">${radarSVG({ showFuture: false })}</div>
@@ -298,12 +299,12 @@
 
       return `
       <section class="card">
-        <div class="eyebrow">STEP 2 <span class="time-badge">目安 20分</span></div>
+        <div class="eyebrow">STEP 2 <span class="time-badge">ワーク 14分</span> <span class="time-badge share-badge">💬 シェア 6分</span></div>
         <h2>本当に大切にしたいことを見つめる</h2>
       </section>
 
       <section class="card">
-        <h3>💎 心が反応する言葉を選ぶ <span class="time-badge">6分</span> <span class="card-badge">🖼 カードに載ります</span></h3>
+        <h3>💎 心が反応する言葉を選ぶ <span class="time-badge">4分</span> <span class="card-badge">🖼 カードに載ります</span></h3>
         <p class="lead">心が「これだ」と反応する言葉を、直感で <b>${MAX_VALUES}つ</b> まで選んでください。</p>
         <div class="value-head">
           <p class="hint">選んだ数：<span class="counter">${chosen.length}</span> / ${MAX_VALUES}<br>選んだ言葉をもう一度タップすると外せます。</p>
@@ -324,14 +325,14 @@
       </section>
 
       <section class="card">
-        <h3>🪜 大切な順に並べて、理由と「いまの自分」を見る <span class="time-badge">9分</span></h3>
+        <h3>🪜 大切な順に並べて、理由と「いまの自分」を見る <span class="time-badge">6分</span></h3>
         <p class="hint">▲▼ で順番を入れ替えられます。それぞれ「いまの暮らしで、どのくらい大切にできているか」も 0〜10 でつけてみましょう。</p>
         <div id="rankBox">${ranked}</div>
         ${chosen.length ? field("valueGap", { label: "🔍 点数が低かった価値観を、もう少し大切にするには？", hint: "大切なのに満たせていない価値観に、2027年のヒントがかくれています。", rows: 2, placeholder: "例：「余白」が3点。予定を詰めこまない日を月に2日つくりたい" }) : ""}
       </section>
 
       <section class="card">
-        <h3>🔄 「〜しなきゃ」を「〜したい」に書き換える <span class="time-badge">5分</span></h3>
+        <h3>🔄 「〜しなきゃ」を「〜したい」に書き換える <span class="time-badge">4分</span></h3>
         <p class="hint">つい自分に言っている「〜しなきゃ」「〜すべき」を書き出して、本当の気持ちに書き換えてみましょう。書き換えられないものは、手放してもいいものかもしれません。</p>
         ${state.shouldWant.map((r, i) => `
           <div class="should-row">
@@ -346,13 +347,13 @@
     future() {
       return `
       <section class="card">
-        <div class="eyebrow">STEP 3 <span class="time-badge">目安 20分</span></div>
+        <div class="eyebrow">STEP 3 <span class="time-badge">ワーク 14分</span> <span class="time-badge share-badge">💬 シェア 6分</span></div>
         <h2>2027年のありたい自分を思い描く</h2>
         <p class="lead">2027年の年末、1年をふりかえっている自分を想像してみてください。どんな表情をしていますか？</p>
       </section>
 
       <section class="card">
-        <h3>🌈 2027年にやりたいこと 20 <span class="time-badge">7分</span> <span class="card-badge">🖼 カードに載ります</span></h3>
+        <h3>🌈 2027年にやりたいこと 20 <span class="time-badge">5分</span> <span class="card-badge">🖼 カードに載ります</span></h3>
         <p class="hint">20個を目安に、大きなことも小さなことも、思いつくまま書き出してみましょう。「ケーキを1ホール食べる」でも OK。数を出すほど、本音が見えてきます。</p>
         <p class="hint">いま <span class="counter" id="wishCount">${wishCount()}</span> / ${WISH_COUNT} 個</p>
         <ol class="wishes">
@@ -367,7 +368,7 @@
       </section>
 
       <section class="card">
-        <h3>🧭 分野ごとの「ありたい姿」 <span class="time-badge">5分</span></h3>
+        <h3>🧭 分野ごとの「ありたい姿」 <span class="time-badge">3分</span></h3>
         <p class="hint">気になる分野だけで大丈夫。「〜している」「〜な気持ちでいる」と、もう叶ったように書くのがコツです。</p>
         <div class="future-areas">
           ${AREAS.map((a) => `<div class="area-box">${field("future.areas." + a, { label: esc(a), rows: 2, placeholder: "" })}</div>`).join("")}
@@ -384,7 +385,7 @@
       </section>
 
       <section class="card">
-        <h3>☀️ 未来の私になりきる <span class="time-badge">5分</span></h3>
+        <h3>☀️ 未来の私になりきる <span class="time-badge">3分</span></h3>
         ${field("future.day", { label: "☀️ 2027年の「ある理想の1日」", hint: "朝起きてから眠るまで、誰と、どこで、何をしていますか？", rows: 4, placeholder: "例：朝はベランダで植物に水をあげて…" })}
         <label class="q" for="f-future-letter">💌 2027年の私から、いまの私への手紙<small>「〜だったね」「大丈夫だよ」と、未来の自分になりきって書いてみましょう。</small></label>
         <textarea id="f-future-letter" class="letter" data-k="future.letter" rows="6" placeholder="${esc((state.name || "わたし") + "へ")}">${esc(state.future.letter)}</textarea>
@@ -394,13 +395,13 @@
     action() {
       return `
       <section class="card">
-        <div class="eyebrow">STEP 4 <span class="time-badge">目安 15分</span></div>
+        <div class="eyebrow">STEP 4 <span class="time-badge">目安 12分</span></div>
         <h2>未来に向けて、今できる一歩を見つける</h2>
         <p class="lead">大きな目標じゃなくて大丈夫。「これならできそう」と思える、小さな一歩を見つけましょう。</p>
       </section>
 
       <section class="card">
-        <h3>👣 小さな一歩を決める <span class="time-badge">5分</span> <span class="card-badge">🖼 カードに載ります</span></h3>
+        <h3>👣 小さな一歩を決める <span class="time-badge">4分</span> <span class="card-badge">🖼 カードに載ります</span></h3>
         <p class="hint">やりたいことリストや、点数の低かった価値観から選ぶと決めやすいです。</p>
         <div class="timeline">
           <div class="tl-item"><h3>今週やってみること</h3>${field("action.week", { rows: 2, placeholder: "例：日曜の朝、30分だけカフェでひとり時間" })}</div>
@@ -413,7 +414,7 @@
       </section>
 
       <section class="card">
-        <h3>🛟 うまくいかなくなったときの作戦 <span class="time-badge">4分</span></h3>
+        <h3>🛟 うまくいかなくなったときの作戦 <span class="time-badge">3分</span></h3>
         <p class="hint">続かなくなるのは自然なこと。「もし〜になったら、〜する」と先に決めておくと、また戻ってこられます。</p>
         ${state.action.ifthen.map((r, i) => `
           <div class="should-row">
@@ -424,7 +425,7 @@
       </section>
 
       <section class="card">
-        <h3>🤝 手放すこと・味方・ごほうび <span class="time-badge">3分</span></h3>
+        <h3>🤝 手放すこと・味方・ごほうび <span class="time-badge">2分</span></h3>
         <div class="grid-2">
           <div>${field("action.stop", { label: "🍃 手放すこと・やめてみること", hint: "がんばりすぎていることはありませんか？", rows: 3, placeholder: "例：寝る前のダラダラSNS" })}</div>
           <div>${field("action.support", { label: "🤝 応援してくれる人・助けてもらえること", rows: 3, placeholder: "例：話を聞いてくれる○○さん" })}</div>
@@ -1120,9 +1121,59 @@
       </div>`;
   }
 
+  // ①②③のワークのあとのシェアタイム。進行役の合図まで次のワークへ進まないように知らせる
+  const SHARE = {
+    reflect: ["2026年でいちばんうれしかったこと", "気分グラフをつけてみて、気づいたこと"],
+    values: ["選んだ言葉と、それを選んだ理由", "「〜しなきゃ」を「〜したい」に書き換えてみて、感じたこと"],
+    future: ["やりたいことの中で、いちばんワクワクするもの", "あなたの2027年のテーマ"],
+  };
+  function shareCard(key) {
+    return `
+      <section class="card share-stop" aria-labelledby="shareStopTitle">
+        <div class="share-stop-sign" aria-hidden="true">✋</div>
+        <h3 id="shareStopTitle">ここでいったんストップ！</h3>
+        <p class="share-stop-lead">書けたら、<b>次のワークには進まずに</b>お待ちください。<br>このあと、みんなで <b>気づきをシェア</b> する時間です（6分）。</p>
+        <div class="share-topics">
+          <p class="share-topics-title">💬 シェアのテーマ（どれか1つでOK）</p>
+          <ul>${SHARE[key].map((q) => `<li>${esc(q)}</li>`).join("")}</ul>
+          <p class="hint" style="margin:6px 0 0">話せる範囲で大丈夫。聞くだけでも OK です。</p>
+        </div>
+        <p class="share-stop-foot">進行役の合図があってから、「つぎへ →」を押してください。</p>
+      </section>`;
+  }
+  function openShareGate() {
+    closeShareGate();
+    const el = document.createElement("div");
+    el.className = "save-view"; el.id = "shareGate";
+    el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-labelledby", "shareGateTitle");
+    el.innerHTML = `
+      <div class="save-view-inner share-gate">
+        <div class="share-stop-sign" aria-hidden="true">✋</div>
+        <p class="save-view-title" id="shareGateTitle">いまは、シェアの時間です</p>
+        <p style="margin:0;text-align:center">進行役の合図があるまで、次のワークには進まずにお待ちください。</p>
+        <button type="button" class="btn primary" id="shareGateWait">待つ</button>
+        <button type="button" class="btn ghost" id="shareGateGo">合図があったので次へ進む →</button>
+      </div>`;
+    document.body.appendChild(el);
+    document.body.classList.add("no-scroll");
+    $("#shareGateWait").focus();
+  }
+  function closeShareGate() {
+    const el = $("#shareGate");
+    if (!el) return;
+    el.remove();
+    document.body.classList.remove("no-scroll");
+    $("#nextBtn")?.focus();
+  }
+  function next() {
+    const key = STEPS[state.step].key;
+    if (SHARE[key] && !state.sharePassed.includes(state.step)) return openShareGate();
+    go(state.step + 1);
+  }
+
   function render({ scroll = true } = {}) {
     const s = STEPS[state.step];
-    app.innerHTML = `${inAppNotice()}<div class="screen" data-screen="${s.key}">${screens[s.key]()}</div>`;
+    app.innerHTML = `${inAppNotice()}<div class="screen" data-screen="${s.key}">${screens[s.key]()}${SHARE[s.key] ? shareCard(s.key) : ""}</div>`;
     renderStepper();
     $("#prevBtn").style.visibility = state.step === 0 ? "hidden" : "visible";
     const next = $("#nextBtn");
@@ -1184,6 +1235,7 @@
   document.addEventListener("click", (e) => {
     if (e.target.closest?.("#shotMode")) return closeShotMode();
     if (e.target.id === "saveView") return closeSaveView();
+    if (e.target.id === "shareGate") return closeShareGate();
     const t = e.target.closest("button, [data-go]");
     if (!t) return;
 
@@ -1227,7 +1279,12 @@
 
     switch (t.id) {
       case "prevBtn": return go(state.step - 1);
-      case "nextBtn": return go(state.step + 1);
+      case "nextBtn": return next();
+      case "shareGateWait": return closeShareGate();
+      case "shareGateGo":
+        if (!state.sharePassed.includes(state.step)) state.sharePassed.push(state.step);
+        closeShareGate(); go(state.step + 1);
+        return;
       case "addValueBtn": return addValue();
       case "draftBtn": {
         const cur = state.action.declaration.trim();
@@ -1276,6 +1333,7 @@
   });
 
   document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && $("#shareGate")) { closeShareGate(); return; }
     if (e.key === "Escape" && $("#shotMode")) { closeShotMode(); return; }
     if (e.key === "Escape" && $("#saveView")) { closeSaveView(); return; }
     if (e.key === "Enter" && e.target.id === "newValue") { e.preventDefault(); addValue(); }

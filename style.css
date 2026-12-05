@@ -351,6 +351,20 @@ input[type="date"] { border: 1px solid var(--line); background: var(--bg); borde
 }
 .toast.show { opacity: 1; }
 
+/* ---------- share time ---------- */
+.share-badge { background: #fff1d6; color: #a86a12; }
+.share-stop { text-align: center; border: 2px dashed #e9b45a; background: color-mix(in srgb, #fff6e2 70%, var(--surface)); }
+.share-stop-sign { font-size: 40px; line-height: 1; }
+.share-stop h3 { font-size: 22px; margin: 8px 0 6px; color: #b5651d; }
+.share-stop-lead { margin: 0 0 12px; }
+.share-stop-lead b { color: #b5651d; }
+.share-topics { text-align: left; background: var(--surface); border-radius: 14px; padding: 12px 16px; max-width: 520px; margin: 0 auto; }
+.share-topics-title { margin: 0 0 4px; font-weight: 700; }
+.share-topics ul { margin: 0; padding-left: 1.3em; }
+.share-stop-foot { margin: 12px 0 0; font-weight: 700; font-size: 15px; }
+.share-gate { text-align: center; }
+.share-gate .btn { width: 100%; max-width: 320px; }
+
 /* ---------- notices ---------- */
 .notice {
   display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start;
@@ -419,3 +433,13 @@ body.no-scroll { overflow: hidden; }
   .screen { animation: none; }
   @page { size: A4; margin: 12mm; }
 }
+
+/* share time — dark */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .share-stop { background: #352b20; border-color: #a8803f; }
+  :root:not([data-theme="light"]) .share-stop h3, :root:not([data-theme="light"]) .share-stop-lead b { color: #f2b56b; }
+  :root:not([data-theme="light"]) .share-badge { background: #4a3a22; color: #f2c27e; }
+}
+:root[data-theme="dark"] .share-stop { background: #352b20; border-color: #a8803f; }
+:root[data-theme="dark"] .share-stop h3, :root[data-theme="dark"] .share-stop-lead b { color: #f2b56b; }
+:root[data-theme="dark"] .share-badge { background: #4a3a22; color: #f2c27e; }
