@@ -251,6 +251,7 @@
 
       <section class="card">
         <h3>📝 2026年をことばにする <span class="time-badge">5分</span></h3>
+        <p class="hint">🍀 全部うめなくて大丈夫です。5つの中から、心にひっかかるものを1つか2つ選んで書いてみましょう。</p>
         <div class="grid-2">
           <div>${field("reflect.joy", { label: "😊 うれしかったこと・楽しかったこと", placeholder: "例：久しぶりに友だちと旅行できた" })}</div>
           <div>${field("reflect.effort", { label: "💪 がんばったこと・続けられたこと", placeholder: "例：毎朝のお弁当づくり" })}</div>
