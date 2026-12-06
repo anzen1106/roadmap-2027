@@ -33,6 +33,16 @@
   - 当日の Zoom での声かけ台本は [FACILITATOR_SCRIPT.md](FACILITATOR_SCRIPT.md) にあります。
 - スマホ対応・ダークモード対応。
 
+## 改正版（revised/）
+
+75分の改正版は `revised/` フォルダにあります。旧版（このページの上で説明している90分版）はそのまま残しています。
+
+- `revised/index.html`・`revised/style.css`・`revised/app.js` … 改正版のワークシート（流れ：はじめに → ① ふりかえる → ② 大切にしたいこと → ③ 2027年の私 → ロードマップ）
+- `revised/FACILITATOR_SCRIPT.md` … 改正版のファシリテーター台本
+- `revised/images/` … 画像（旧版と同じもの）
+- 予備のリンク（GitHub Pages）：https://anzen1106.github.io/roadmap-2027/revised/
+- claude.ai の公開ページは `python3 build_artifact.py revised roadmap-2027-revised.html` で作れます。
+
 ## ファイル
 
 - `index.html` … 画面の骨組み
